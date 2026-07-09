@@ -95,4 +95,22 @@ describe('extractDirectoryLinks', () => {
             'https://www.whatclinic.com/dentists/uk/lancashire/manchester/didsbury-dental-practice',
         ]);
     });
+    it('rejects dental service pages even when the slug contains dental terms', () => {
+        const html = `
+            <html><body>
+                <a href="/dentists/uk/lancashire/manchester/dental-crowns">Dental Crowns</a>
+                <a href="/dentists/uk/lancashire/manchester/dental-bridges">Dental Bridges</a>
+                <a href="/dentists/uk/lancashire/manchester/manchester-city-center/your-smile-clinic">Your Smile Clinic</a>
+            </body></html>`;
+
+        const result = extractDirectoryLinks({
+            html,
+            sourceUrl: 'https://www.whatclinic.com/dentists/uk/lancashire/manchester',
+            maxLinks: 10,
+        });
+
+        expect(result).toEqual([
+            'https://www.whatclinic.com/dentists/uk/lancashire/manchester/manchester-city-center/your-smile-clinic',
+        ]);
+    });
 });

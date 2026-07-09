@@ -46,11 +46,16 @@ const getAbsoluteUrl = (href, sourceUrl) => {
 
 const isBlockedHost = (hostname) => BLOCKED_HOST_PARTS.some((blocked) => hostname.includes(blocked));
 
+const DENTAL_SERVICE_SLUG_PATTERN =
+    /(?:^|-)(?:bonding|bridges|checkup|cleaning|crowns|implants|implant|orthodontic|retainer|root-canals|sealant|sedation|veneers|whitening|x-ray|dentures|fillings|hygienist|invisalign|periodontitis|periodontal|gum-surgery|emergency-dentists|cosmetic-dentists|family-dentists|paediatric-dentists|orthodontists|snap-on-smile|cad-cam-dental-restorations|cerec-dental-restorations|dental-ct|implant-bridge)(?:$|-)/i;
+
 const isLikelyDirectoryDetailLink = ({ anchorText, pathname }) => {
     const text = `${anchorText} ${pathname}`;
     if (!/dentist|dental|clinic|practice|business|company|profile|listing/i.test(text)) return false;
 
     const lastSegment = pathname.split('/').filter(Boolean).at(-1) ?? '';
+    if (DENTAL_SERVICE_SLUG_PATTERN.test(lastSegment)) return false;
+
     const isNamedPractice = /dental|dentist|clinic|practice|orthodont|smile|implant|care/i.test(lastSegment);
     if (isNamedPractice) return true;
 
