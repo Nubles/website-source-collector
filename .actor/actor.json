@@ -1,0 +1,18 @@
+{
+    "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+    "actorSpecification": 1,
+    "name": "website-source-collector",
+    "title": "Website Source Collector",
+    "description": "Extracts clean business website URLs from directory and search result pages for downstream lead and website-audit workflows.",
+    "version": "0.1",
+    "meta": {
+        "templateId": "js-crawlee-cheerio",
+        "generatedBy": "codex"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "../Dockerfile"
+}

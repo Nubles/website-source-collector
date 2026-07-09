@@ -1,0 +1,59 @@
+{
+    "$schema": "https://apify.com/schemas/v1/input.ide.json",
+    "title": "Website Source Collector",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "startUrls": {
+            "title": "Source Pages",
+            "type": "array",
+            "description": "Directory, association, niche list, or search result pages to scan for outbound business website links.",
+            "editor": "requestListSources",
+            "prefill": [
+                {
+                    "url": "https://example.com"
+                }
+            ]
+        },
+        "includeDomains": {
+            "title": "Include Domains",
+            "type": "array",
+            "description": "Optional domain suffixes to keep. Leave empty to accept any likely business website.",
+            "editor": "stringList",
+            "default": []
+        },
+        "excludeDomains": {
+            "title": "Exclude Domains",
+            "type": "array",
+            "description": "Domain suffixes to reject, such as the source directory domain.",
+            "editor": "stringList",
+            "default": []
+        },
+        "minConfidence": {
+            "title": "Minimum Confidence",
+            "type": "integer",
+            "description": "Only output website candidates at or above this confidence score.",
+            "default": 60,
+            "minimum": 0,
+            "maximum": 100
+        },
+        "maxRequestsPerCrawl": {
+            "title": "Max Source Pages",
+            "type": "integer",
+            "description": "Maximum number of source pages to scan.",
+            "default": 50
+        },
+        "enableCharging": {
+            "title": "Enable Pay-Per-Event Charging",
+            "type": "boolean",
+            "description": "Enable only after Apify Store paid events are configured for this Actor.",
+            "default": false
+        },
+        "useProxy": {
+            "title": "Use Apify Proxy",
+            "type": "boolean",
+            "description": "Enable only if your Apify account has Proxy access or target source pages block direct requests.",
+            "default": false
+        }
+    }
+}
