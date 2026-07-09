@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { extractDirectoryLinks, extractWebsiteCandidates } from '../src/extract.js';
 
@@ -72,6 +72,27 @@ describe('extractDirectoryLinks', () => {
         expect(result).toEqual([
             'https://dentalchoices.org/private-dentist/manchester-dental/',
             'https://dentalchoices.org/nhs-dentist/another-practice/',
+        ]);
+    });
+
+    it('rejects broad directory category and service pages that waste crawl budget', () => {
+        const html = `
+            <html><body>
+                <a href="/dentists/uk/lancashire/manchester/cheadle">Dentists Cheadle</a>
+                <a href="/dentists/uk/lancashire/manchester/root-canals">Root Canals</a>
+                <a href="/dentists/uk/lancashire/manchester/altrincham/grays-dental-care">Grays Dental Care</a>
+                <a href="/dentists/uk/lancashire/manchester/didsbury-dental-practice">Didsbury Dental Practice</a>
+            </body></html>`;
+
+        const result = extractDirectoryLinks({
+            html,
+            sourceUrl: 'https://www.whatclinic.com/dentists/uk/lancashire/manchester',
+            maxLinks: 10,
+        });
+
+        expect(result).toEqual([
+            'https://www.whatclinic.com/dentists/uk/lancashire/manchester/altrincham/grays-dental-care',
+            'https://www.whatclinic.com/dentists/uk/lancashire/manchester/didsbury-dental-practice',
         ]);
     });
 });

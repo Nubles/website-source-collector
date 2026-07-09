@@ -1,4 +1,4 @@
-﻿import * as cheerio from 'cheerio';
+import * as cheerio from 'cheerio';
 
 const BLOCKED_HOST_PARTS = [
     'facebook.com',
@@ -45,6 +45,17 @@ const getAbsoluteUrl = (href, sourceUrl) => {
 };
 
 const isBlockedHost = (hostname) => BLOCKED_HOST_PARTS.some((blocked) => hostname.includes(blocked));
+
+const isLikelyDirectoryDetailLink = ({ anchorText, pathname }) => {
+    const text = `${anchorText} ${pathname}`;
+    if (!/dentist|dental|clinic|practice|business|company|profile|listing/i.test(text)) return false;
+
+    const lastSegment = pathname.split('/').filter(Boolean).at(-1) ?? '';
+    const isNamedPractice = /dental|dentist|clinic|practice|orthodont|smile|implant|care/i.test(lastSegment);
+    if (isNamedPractice) return true;
+
+    return /private-dentist|nhs-dentist|profile|listing|business|company/i.test(pathname);
+};
 
 const scoreCandidate = ({ anchorText, href, sourceHost, candidateHost, includeDomains }) => {
     const reasons = [];
@@ -143,10 +154,7 @@ export const extractDirectoryLinks = ({ html, sourceUrl, maxLinks = 25 }) => {
         if (/[?&](?:page|p)=\d+/i.test(parsed.href)) return;
         if (/contact|privacy|terms|login|register|advertise|about|blog|news/i.test(`${anchorText} ${parsed.pathname}`))
             return;
-        if (
-            !/dentist|dental|clinic|practice|business|company|profile|listing/i.test(`${anchorText} ${parsed.pathname}`)
-        )
-            return;
+        if (!isLikelyDirectoryDetailLink({ anchorText, pathname: parsed.pathname })) return;
 
         parsed.hash = '';
         const normalized = parsed.href;
