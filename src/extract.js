@@ -123,3 +123,38 @@ export const extractWebsiteCandidates = ({
 
     return candidates.sort((a, b) => b.confidence - a.confidence || a.domain.localeCompare(b.domain));
 };
+
+export const extractDirectoryLinks = ({ html, sourceUrl, maxLinks = 25 }) => {
+    const $ = cheerio.load(html ?? '');
+    const source = new URL(sourceUrl);
+    const sourceDomain = normalizeDomain(source.hostname);
+    const seen = new Set();
+    const links = [];
+
+    $('a').each((_, link) => {
+        const anchorText = clean($(link).text());
+        const href = clean($(link).attr('href'));
+        if (!href || href.startsWith('mailto:') || href.startsWith('tel:') || BLOCKED_EXTENSIONS.test(href)) return;
+
+        const parsed = getAbsoluteUrl(href, sourceUrl);
+        if (!parsed || !['http:', 'https:'].includes(parsed.protocol)) return;
+        if (normalizeDomain(parsed.hostname) !== sourceDomain) return;
+        if (parsed.href === source.href) return;
+        if (/[?&](?:page|p)=\d+/i.test(parsed.href)) return;
+        if (/contact|privacy|terms|login|register|advertise|about|blog|news/i.test(`${anchorText} ${parsed.pathname}`))
+            return;
+        if (
+            !/dentist|dental|clinic|practice|business|company|profile|listing/i.test(`${anchorText} ${parsed.pathname}`)
+        )
+            return;
+
+        parsed.hash = '';
+        const normalized = parsed.href;
+        if (seen.has(normalized)) return;
+
+        seen.add(normalized);
+        links.push(normalized);
+    });
+
+    return links.slice(0, maxLinks);
+};

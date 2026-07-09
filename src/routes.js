@@ -1,20 +1,23 @@
-﻿import { createCheerioRouter } from '@crawlee/cheerio';
+import { createCheerioRouter } from '@crawlee/cheerio';
 import { Actor } from 'apify';
 
-import { extractWebsiteCandidates } from './extract.js';
+import { extractDirectoryLinks, extractWebsiteCandidates } from './extract.js';
 
 export const router = ({
     includeDomains = [],
     excludeDomains = [],
     minConfidence = 60,
+    followDirectoryLinks = true,
+    maxDirectoryLinksPerPage = 25,
     enableCharging = false,
 } = {}) => {
     const crawlerRouter = createCheerioRouter();
 
-    crawlerRouter.addDefaultHandler(async ({ request, body, log, pushData }) => {
+    crawlerRouter.addDefaultHandler(async ({ request, body, log, pushData, enqueueLinks }) => {
         const sourceUrl = request.loadedUrl ?? request.url;
+        const html = body?.toString() ?? '';
         const candidates = extractWebsiteCandidates({
-            html: body?.toString() ?? '',
+            html,
             sourceUrl,
             includeDomains,
             excludeDomains,
@@ -31,6 +34,14 @@ export const router = ({
             } catch (error) {
                 log.warning('Charging skipped for website-source-found event', { error: error.message });
             }
+        }
+
+        if (followDirectoryLinks) {
+            const urls = extractDirectoryLinks({ html, sourceUrl, maxLinks: maxDirectoryLinksPerPage });
+            if (urls.length) {
+                await enqueueLinks({ urls });
+            }
+            log.info('Queued directory detail pages', { sourceUrl, count: urls.length });
         }
 
         log.info('Collected website sources', { sourceUrl, count: candidates.length });

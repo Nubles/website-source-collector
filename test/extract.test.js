@@ -1,6 +1,6 @@
 ﻿import { describe, expect, it } from 'vitest';
 
-import { extractWebsiteCandidates } from '../src/extract.js';
+import { extractDirectoryLinks, extractWebsiteCandidates } from '../src/extract.js';
 
 describe('extractWebsiteCandidates', () => {
     it('dedupes real business websites and rejects noisy directory/social links', () => {
@@ -49,5 +49,29 @@ describe('extractWebsiteCandidates', () => {
 
         expect(result.map((item) => item.domain)).toEqual(['clinic-one.com']);
         expect(result[0].reason).toContain('included domain');
+    });
+});
+
+describe('extractDirectoryLinks', () => {
+    it('keeps same-site detail links and rejects pagination/contact/noisy links', () => {
+        const html = `
+            <html><body>
+                <a href="/private-dentist/manchester-dental/">Manchester Dental</a>
+                <a href="/nhs-dentist/another-practice/">Another Practice</a>
+                <a href="/find-dentist/manchester?page=2">Next page</a>
+                <a href="/contact">Contact us</a>
+                <a href="https://external-practice.co.uk/">External practice</a>
+            </body></html>`;
+
+        const result = extractDirectoryLinks({
+            html,
+            sourceUrl: 'https://dentalchoices.org/find-dentist/manchester',
+            maxLinks: 10,
+        });
+
+        expect(result).toEqual([
+            'https://dentalchoices.org/private-dentist/manchester-dental/',
+            'https://dentalchoices.org/nhs-dentist/another-practice/',
+        ]);
     });
 });

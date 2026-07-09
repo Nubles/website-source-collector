@@ -37,7 +37,7 @@ Each dataset row contains:
 - `includeDomains`: optional domain suffixes to keep
 - `excludeDomains`: domain suffixes to reject
 - `minConfidence`: minimum candidate confidence score
-- `maxRequestsPerCrawl`: maximum source pages to scan
+- `followDirectoryLinks`: follow same-site listing/profile pages before extracting outbound websites`r`n- `maxDirectoryLinksPerPage`: maximum same-site listing/profile links to follow from each source page`r`n- `maxRequestsPerCrawl`: maximum source/detail pages to scan
 - `useProxy`: optional Apify Proxy use
 - `enableCharging`: off by default; only enable after paid events are configured
 

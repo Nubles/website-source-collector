@@ -37,10 +37,22 @@
             "minimum": 0,
             "maximum": 100
         },
+        "followDirectoryLinks": {
+            "title": "Follow Directory Detail Pages",
+            "type": "boolean",
+            "description": "Follow same-site listing/profile pages before extracting outbound business websites.",
+            "default": true
+        },
+        "maxDirectoryLinksPerPage": {
+            "title": "Max Directory Links Per Page",
+            "type": "integer",
+            "description": "Maximum same-site listing/profile links to follow from each source page.",
+            "default": 25
+        },
         "maxRequestsPerCrawl": {
             "title": "Max Source Pages",
             "type": "integer",
-            "description": "Maximum number of source pages to scan.",
+            "description": "Maximum number of source and detail pages to scan.",
             "default": 50
         },
         "enableCharging": {

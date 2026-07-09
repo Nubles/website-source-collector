@@ -1,4 +1,4 @@
-﻿import { CheerioCrawler } from '@crawlee/cheerio';
+import { CheerioCrawler } from '@crawlee/cheerio';
 import { Actor } from 'apify';
 
 import { router } from './routes.js';
@@ -11,6 +11,8 @@ const {
     includeDomains = [],
     excludeDomains = [],
     minConfidence = 60,
+    followDirectoryLinks = true,
+    maxDirectoryLinksPerPage = 25,
     useProxy = false,
     enableCharging = false,
 } = (await Actor.getInput()) ?? {};
@@ -20,7 +22,14 @@ const proxyConfiguration = useProxy ? await Actor.createProxyConfiguration() : u
 const crawler = new CheerioCrawler({
     proxyConfiguration,
     maxRequestsPerCrawl,
-    requestHandler: router({ includeDomains, excludeDomains, minConfidence, enableCharging }),
+    requestHandler: router({
+        includeDomains,
+        excludeDomains,
+        minConfidence,
+        followDirectoryLinks,
+        maxDirectoryLinksPerPage,
+        enableCharging,
+    }),
 });
 
 await crawler.run(startUrls);
